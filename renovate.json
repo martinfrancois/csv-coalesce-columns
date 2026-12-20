@@ -36,6 +36,10 @@
     "groupName": null,
     "groupSlug": null
   },
+  "poetry": {
+    "description": "This is a setuptools project without poetry.lock. Renovate's poetry manager reads the [project] dependencies, and when it finds any it replaces the pep621 manager for pyproject.toml. The poetry manager skips [build-system] requires unless the backend is Poetry, so Renovate never saw the setuptools pin. Turning it off lets pep621 handle the whole file.",
+    "enabled": false
+  },
   "packageRules": [
     {
       "description": "Merge eligible non-major updates after checks pass; keep unrelated dependencies separate.",
@@ -47,6 +51,13 @@
         "digest"
       ],
       "automerge": true
+    },
+    {
+      "description": "requires-python declares which Python versions this project supports, not which version to install, so the repository-wide rangeStrategy pin is wrong for it. replace keeps the declared range and only rewrites it when a release falls outside it.",
+      "matchDepTypes": [
+        "requires-python"
+      ],
+      "rangeStrategy": "replace"
     },
     {
       "matchManagers": [
