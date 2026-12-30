@@ -224,3 +224,37 @@ def test_generic_example_matches_the_committed_after_file(tmp_path):
     )
 
     assert filecmp.cmp(target, EXAMPLES / "orders-after.csv", shallow=False)
+
+
+def test_utf8_bom_with_unquoted_first_header_is_stripped(tmp_path):
+    source = tmp_path / "bom_unquoted.csv"
+    target = tmp_path / "out.csv"
+    source.write_bytes(
+        "\ufeffSubscribed,Joined,createdAt\n2024-01-01,,\n".encode("utf-8")
+    )
+
+    assert tool.main([str(source), str(target)]) == 0
+
+    assert target.read_text(encoding="utf-8") == "Subscribed,Joined,createdAt\n2024-01-01,,2024-01-01\n"
+
+
+def test_utf8_bom_with_quoted_first_header_containing_delimiter_parses_cleanly(tmp_path):
+    source = tmp_path / "bom_quoted.csv"
+    target = tmp_path / "out.csv"
+    source.write_bytes(
+        '\ufeff"First, Name",Subscribed,Joined,createdAt\n"Alice, A",2024-01-01,,\n'.encode(
+            "utf-8"
+        )
+    )
+
+    assert tool.main([str(source), str(target)]) == 0
+
+    rows = read_rows(target)
+    assert rows == [
+        {
+            "First, Name": "Alice, A",
+            "Subscribed": "2024-01-01",
+            "Joined": "",
+            "createdAt": "2024-01-01",
+        }
+    ]
