@@ -63,7 +63,7 @@ def coalesce_column(
 
 def read_csv(path: str, delimiter: str, clean: bool) -> pd.DataFrame:
     """Read every field as text, optionally cleaned, and normalize the header names."""
-    with open(path, encoding="utf-8", newline="") as handle:
+    with open(path, encoding="utf-8-sig", newline="") as handle:
         text = handle.read()
     if clean:
         logging.debug("Replacing %d vertical tab characters", text.count("\x0b"))
@@ -77,8 +77,8 @@ def read_csv(path: str, delimiter: str, clean: bool) -> pd.DataFrame:
         quoting=csv.QUOTE_MINIMAL,
         engine="python",
     )
-    # Drop a BOM and surrounding whitespace so the header matches the names given on the command line.
-    df.columns = df.columns.str.replace("\ufeff", "").str.strip()
+    # Drop surrounding whitespace so the header matches the names given on the command line.
+    df.columns = df.columns.str.strip()
     logging.debug("Column names: %s", [repr(column) for column in df.columns])
     return df
 
