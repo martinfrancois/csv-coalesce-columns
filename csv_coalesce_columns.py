@@ -53,7 +53,8 @@ def coalesce_column(
         if not present or (len(present) > 1 and on_conflict == "keep"):
             return row[target]
         name, value = present[-1] if on_conflict == "last" else present[0]
-        logging.debug("Row %d: %s %r -> %r (%s)", row.name, target, row[target], value, name)
+        if value != row[target]:
+            logging.debug("Row %d: %s %r -> %r (%s)", row.name, target, row[target], value, name)
         return value
 
     if not df.empty:

@@ -274,3 +274,19 @@ def test_headers_colliding_after_trimming_are_rejected_without_output(tmp_path, 
 
     assert not target.exists()
     assert "duplicate column names after trimming whitespace: 'createdAt'" in caplog.text
+
+
+def test_verbose_logs_only_rows_whose_target_changes(tmp_path, caplog):
+    source = tmp_path / "input.csv"
+    target = tmp_path / "out.csv"
+    source.write_text(
+        "Subscribed,Joined,createdAt\n same ,,same\nnew,,old\n", encoding="utf-8"
+    )
+
+    with caplog.at_level("DEBUG"):
+        assert tool.main([str(source), str(target), "--verbose"]) == 0
+
+    assert [row["createdAt"] for row in read_rows(target)] == ["same", "new"]
+    assert [message for message in caplog.messages if message.startswith("Row ")] == [
+        "Row 1: createdAt 'old' -> 'new' (Subscribed)"
+    ]
