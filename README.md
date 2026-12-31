@@ -65,7 +65,7 @@ csv-coalesce-columns <input.csv> <output.csv> [options]
 | `--on-conflict keep\|first\|last` | `keep` | what to do when more than one source is set |
 | `--delimiter CHAR` | `,` | field delimiter, `'\t'` for tab |
 | `--no-clean` | off | keep vertical tab characters |
-| `--verbose` | off | log column names, a sample before and after, and one line per changed row on stderr |
+| `-v, --verbose` | off | log column names, a sample before and after, and one line per changed row on stderr |
 
 The input needs a header row with the target and every source column. If one is missing, the tool exits with status 1 and names the missing columns. The output is written with the same delimiter.
 
@@ -93,7 +93,7 @@ csv-coalesce-columns examples/subscribers-before.csv output.csv
 cmp output.csv examples/subscribers-after.csv
 ```
 
-`examples/orders-before.csv` is an invented semicolon-separated order export with `Ordered At` and `Placed At` columns and an empty `created_at`. `examples/orders-after.csv` is the result of:
+`examples/orders-before.csv` is an invented semicolon-separated order export with `Ordered At` and `Placed At` columns and a partly filled `created_at` column. Orders 1003 and 1004 already have a timestamp in that column. `examples/orders-after.csv` is the result of:
 
 ```bash
 csv-coalesce-columns examples/orders-before.csv output.csv \
