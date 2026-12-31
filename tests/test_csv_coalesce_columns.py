@@ -258,3 +258,19 @@ def test_utf8_bom_with_quoted_first_header_containing_delimiter_parses_cleanly(t
             "createdAt": "2024-01-01",
         }
     ]
+
+
+def test_headers_colliding_after_trimming_are_rejected_without_output(tmp_path, caplog):
+    source = tmp_path / "in.csv"
+    target = tmp_path / "out.csv"
+    source.write_text(
+        'id,Subscribed,Joined,createdAt,"createdAt "\n'
+        "001,2025-01-01,,,old-a\n"
+        "002,,2025-02-01,,old-b\n",
+        encoding="utf-8",
+    )
+
+    assert tool.main([str(source), str(target)]) == 1
+
+    assert not target.exists()
+    assert "duplicate column names after trimming whitespace: 'createdAt'" in caplog.text
