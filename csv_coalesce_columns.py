@@ -175,7 +175,9 @@ def main(argv=None) -> int:
     df = coalesce_column(df, args.target, args.sources, args.on_conflict)
 
     logging.debug("Sample after:\n%s", df[columns].head().to_string())
-    df.to_csv(args.output, index=False, sep=args.delimiter, quoting=csv.QUOTE_MINIMAL)
+    df.to_csv(
+        args.output, index=False, sep=args.delimiter, quoting=csv.QUOTE_MINIMAL, lineterminator="\n"
+    )
     logging.debug("Wrote %s", args.output)
     return 0
 

@@ -67,7 +67,7 @@ csv-coalesce-columns <input.csv> <output.csv> [options]
 | `--no-clean` | off | keep vertical tab characters |
 | `-v, --verbose` | off | log column names, a sample before and after, and one line per changed row on stderr |
 
-The input needs a header row with the target and every source column. If one is missing, the tool exits with status 1 and names the missing columns. The output is written with the same delimiter.
+The input needs a header row with the target and every source column. If one is missing, the tool exits with status 1 and names the missing columns. The output uses the same delimiter and LF line endings on every platform.
 
 The default output is one count per source (rows where only that source is set) and one count of rows where more than one source is set:
 
