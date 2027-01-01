@@ -12,7 +12,7 @@ The tool reads a CSV, looks at a list of source columns in the order you give th
 | more than one | depends on `--on-conflict`: `keep` leaves the target as it is, `first` takes the earliest set source in the list, `last` takes the latest |
 | none | the target stays as it is |
 
-A field that is empty or only whitespace counts as unset. Values are copied as text, so a date keeps whatever format the export used. Every other column passes through untouched, in the input's column order.
+A field that is empty or only whitespace counts as unset. Values are copied as text, so a date keeps whatever format the export used. Every other column passes through untouched, in the input's column order. If trimming makes another header the same as the target or a source column, the command stops with an error and writes nothing.
 
 Before parsing, the tool replaces vertical tab characters (`\x0b`) with a space. `--no-clean` skips that step.
 
