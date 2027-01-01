@@ -290,3 +290,20 @@ def test_verbose_logs_only_rows_whose_target_changes(tmp_path, caplog):
     assert [message for message in caplog.messages if message.startswith("Row ")] == [
         "Row 1: createdAt 'old' -> 'new' (Subscribed)"
     ]
+
+
+@pytest.mark.parametrize(("first", "second"), [(" ", "  "), ("note", "note ")])
+def test_colliding_headers_of_unused_columns_pass_through(tmp_path, first, second):
+    source = tmp_path / "in.csv"
+    target = tmp_path / "out.csv"
+    source.write_text(
+        f'Subscribed,Joined,createdAt,"{first}","{second}"\n2025-01-01,,,left,right\n',
+        encoding="utf-8",
+    )
+
+    assert tool.main([str(source), str(target)]) == 0
+
+    name = first.strip()
+    assert target.read_text(encoding="utf-8") == (
+        f"Subscribed,Joined,createdAt,{name},{name}\n2025-01-01,,2025-01-01,left,right\n"
+    )

@@ -80,12 +80,6 @@ def read_csv(path: str, delimiter: str, clean: bool) -> pd.DataFrame:
     )
     # Drop surrounding whitespace so the header matches the names given on the command line.
     df.columns = df.columns.str.strip()
-    duplicates = sorted({name for name in df.columns if list(df.columns).count(name) > 1})
-    if duplicates:
-        raise ValueError(
-            "duplicate column names after trimming whitespace: "
-            + ", ".join(repr(name) for name in duplicates)
-        )
     logging.debug("Column names: %s", [repr(column) for column in df.columns])
     return df
 
@@ -167,6 +161,15 @@ def main(argv=None) -> int:
     missing = [column for column in columns if column not in df.columns]
     if missing:
         logging.error("Missing expected columns: %s", missing)
+        return 1
+    # Only the columns in use have to be unique. Every other column passes through untouched.
+    names = list(df.columns)
+    duplicates = sorted({name for name in columns if names.count(name) > 1})
+    if duplicates:
+        logging.error(
+            "duplicate column names after trimming whitespace: %s",
+            ", ".join(repr(name) for name in duplicates),
+        )
         return 1
     logging.debug("Sample before:\n%s", df[columns].head().to_string())
 
